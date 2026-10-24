@@ -42,6 +42,8 @@ const config: Config = {
         tertiary: {
           DEFAULT: '#fabd34',
         },
+        // Lighter tint of the chart red (#bf616a) so small text clears 4.5:1.
+        error: '#e0868f',
       },
       fontFamily: {
         sans: ['var(--font-geist)', 'system-ui', 'sans-serif'],
