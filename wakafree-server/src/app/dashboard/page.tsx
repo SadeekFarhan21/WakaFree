@@ -373,18 +373,17 @@ export default async function DashboardPage({
 
   if (!data) {
     return (
-      <main className="min-h-screen bg-surface p-6 max-w-7xl mx-auto flex items-center justify-center">
-        <div className="text-center">
-          <div className="w-10 h-10 bg-primary-dim rounded-xl flex items-center justify-center text-lg font-bold mx-auto mb-4">W</div>
-          <h1 className="text-onsurface text-xl font-semibold mb-2">No data yet</h1>
-          <p className="text-outline text-sm max-w-sm">
-            Trigger your first sync by visiting{' '}
-            <code className="bg-container-high px-1 rounded font-mono text-[13px] text-primary">/api/wakatime/sync</code>.
-            <br />
-            To backfill history:{' '}
-            <code className="bg-container-high px-1 rounded font-mono text-[13px] text-primary">/api/wakatime/sync?backfill=30</code>
-          </p>
-        </div>
+      // One real action (Refresh) instead of URLs that need an auth header to work.
+      <main className="mx-auto flex max-w-7xl flex-col items-center px-4 py-24 text-center sm:px-6">
+        <h1 className="mb-2 text-xl font-semibold text-onsurface">No data yet</h1>
+        <p className="mb-6 max-w-sm text-sm text-outline">
+          This pulls your last two days. For older history, call{' '}
+          <code className="rounded bg-container-high px-1 font-mono text-[13px] text-onsurface-variant">
+            /api/wakatime/sync?backfill=30
+          </code>{' '}
+          with your <code className="font-mono text-[13px] text-onsurface-variant">CRON_SECRET</code> as a Bearer token.
+        </p>
+        <RefreshButton label="Pull from WakaTime" />
       </main>
     )
   }
