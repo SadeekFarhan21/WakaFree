@@ -100,7 +100,7 @@ export default function TimelineCard({
           <Chevron dir="left" />
         </button>
         <p className="text-sm text-onsurface-variant">
-          <span className="font-semibold text-onsurface">{payload.totalText ?? '0 mins'}</span>{' '}
+          <span className="font-semibold text-onsurface">{payload.totalText ?? '0 min'}</span>{' '}
           {prettyDate(payload.date)}
         </p>
         <button onClick={() => go(1)} disabled={!canNext || loading} aria-label="Next day" className={navBtn}>
