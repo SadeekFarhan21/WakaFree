@@ -10,7 +10,8 @@ function describeError(message: string): string {
   return 'Refresh failed. Try again.'
 }
 
-export default function RefreshButton() {
+// `label` shows text beside the icon, for places where it's the primary action.
+export default function RefreshButton({ label }: { label?: string } = {}) {
   const router = useRouter()
   const [isPending, startTransition] = useTransition()
   const [loading, setLoading] = useState(false)
@@ -48,9 +49,10 @@ export default function RefreshButton() {
       <button
         onClick={refresh}
         disabled={busy}
-        aria-label="Refresh data"
-        title="Refresh data"
-        className="rounded-lg border border-line bg-transparent p-2 text-onsurface-variant hover:border-outline-variant hover:text-onsurface disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+        // Icon-only needs a name; with a visible label, that text is the name.
+        aria-label={label ? undefined : 'Refresh data'}
+        title={label ? undefined : 'Refresh data'}
+        className="flex items-center gap-2 rounded-lg border border-line bg-transparent p-2 text-sm font-medium text-onsurface-variant hover:border-outline-variant hover:text-onsurface disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
       >
         <svg
           className={`w-4 h-4 ${busy ? 'animate-spin motion-reduce:animate-none' : ''}`}
@@ -66,6 +68,7 @@ export default function RefreshButton() {
           <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
           <path d="M3 21v-5h5" />
         </svg>
+        {label && <span className="pr-1">{label}</span>}
       </button>
     </div>
   )
