@@ -3,11 +3,18 @@ import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { refreshRecent } from '@/app/dashboard/actions'
 
+// Sync errors arrive as "WakaTime 403: {...raw JSON...}"; say what to fix instead.
+function describeError(message: string): string {
+  if (/^WakaTime 40[13]\b/.test(message)) return 'WakaTime rejected the token. Check WAKATIME_API_KEY.'
+  if (/^WakaTime 429\b/.test(message)) return 'WakaTime rate limit hit. Try again in a minute.'
+  return 'Refresh failed. Try again.'
+}
+
 export default function RefreshButton() {
   const router = useRouter()
   const [isPending, startTransition] = useTransition()
   const [loading, setLoading] = useState(false)
-  const [status, setStatus] = useState<string | null>(null)
+  const [status, setStatus] = useState<{ text: string; detail?: string; error?: boolean } | null>(null)
 
   const busy = loading || isPending
 
@@ -17,12 +24,13 @@ export default function RefreshButton() {
     try {
       const result = await refreshRecent(2)
       if (result.error) throw new Error(result.error)
-      setStatus('Refreshed')
+      setStatus({ text: 'Refreshed' })
       setTimeout(() => setStatus(null), 3000)
       // Re-render the server component with fresh data.
       startTransition(() => router.refresh())
     } catch (err) {
-      setStatus(err instanceof Error ? err.message : 'Refresh failed')
+      const message = err instanceof Error ? err.message : ''
+      setStatus({ text: describeError(message), detail: message, error: true })
     } finally {
       setLoading(false)
     }
@@ -30,7 +38,13 @@ export default function RefreshButton() {
 
   return (
     <div className="flex items-center gap-3">
-      {status && <span className="font-mono text-[11px] tracking-[0.02em] text-outline">{status}</span>}
+      <span
+        role="status"
+        title={status?.detail}
+        className={`text-xs ${status?.error ? 'text-error' : 'text-outline'}`}
+      >
+        {status?.text}
+      </span>
       <button
         onClick={refresh}
         disabled={busy}
@@ -39,7 +53,7 @@ export default function RefreshButton() {
         className="rounded-lg border border-line bg-transparent p-2 text-onsurface-variant hover:border-outline-variant hover:text-onsurface disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
       >
         <svg
-          className={`w-4 h-4 ${busy ? 'animate-spin' : ''}`}
+          className={`w-4 h-4 ${busy ? 'animate-spin motion-reduce:animate-none' : ''}`}
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
