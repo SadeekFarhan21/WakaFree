@@ -61,6 +61,7 @@ export default function TimelineCard({
   const [loading, setLoading] = useState(false)
   const [segment, setSegment] = useState('category')
   const [open, setOpen] = useState(false)
+  const gearRef = useRef<HTMLButtonElement>(null)
   const cache = useRef(new Map<string, TimelinePayload>([[initial.date, initial]]))
 
   const canPrev = payload.date > minDate
@@ -108,10 +109,22 @@ export default function TimelineCard({
         </button>
 
         {variant === 'segmented' && (
-          <div className="absolute right-0">
+          <div
+            className="absolute right-0"
+            onKeyDown={(e) => {
+              // Escape closes the menu and returns focus to the gear.
+              if (e.key === 'Escape' && open) {
+                setOpen(false)
+                gearRef.current?.focus()
+              }
+            }}
+          >
             <button
+              ref={gearRef}
               onClick={() => setOpen(!open)}
               aria-label="Segment by"
+              aria-haspopup="true"
+              aria-expanded={open}
               className={`rounded p-1 transition-colors hover:bg-container-high hover:text-onsurface ${
                 open ? 'bg-container-high text-onsurface' : 'text-outline'
               }`}
@@ -135,6 +148,7 @@ export default function TimelineCard({
                             setSegment(o.key)
                             setOpen(false)
                           }}
+                          aria-current={selected ? 'true' : undefined}
                           className="flex w-full items-center gap-2.5 rounded px-2.5 py-2 text-left text-sm text-onsurface-variant transition-colors hover:bg-container-high hover:text-onsurface"
                         >
                           <span
