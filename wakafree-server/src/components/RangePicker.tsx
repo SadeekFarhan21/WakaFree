@@ -1,5 +1,5 @@
 'use client'
-import { useState, useTransition } from 'react'
+import { useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { RANGE_OPTIONS } from '@/lib/ranges'
 
@@ -18,6 +18,7 @@ export default function RangePicker({ current }: { current: number }) {
   const router = useRouter()
   const [open, setOpen] = useState(false)
   const [isPending, startTransition] = useTransition()
+  const triggerRef = useRef<HTMLButtonElement>(null)
 
   function select(days: number) {
     setOpen(false)
@@ -27,9 +28,21 @@ export default function RangePicker({ current }: { current: number }) {
   }
 
   return (
-    <div className="relative">
+    <div
+      className="relative"
+      onKeyDown={(e) => {
+        // Escape closes the menu and returns focus to the trigger.
+        if (e.key === 'Escape' && open) {
+          setOpen(false)
+          triggerRef.current?.focus()
+        }
+      }}
+    >
       <button
+        ref={triggerRef}
         onClick={() => setOpen(!open)}
+        aria-haspopup="true"
+        aria-expanded={open}
         disabled={isPending}
         className={`flex items-center gap-2 rounded-lg border border-line px-3 py-1.5 text-sm font-medium transition-colors hover:border-outline-variant hover:text-onsurface disabled:opacity-60 ${
           open ? 'border-outline-variant text-onsurface' : 'text-onsurface-variant'
@@ -49,6 +62,7 @@ export default function RangePicker({ current }: { current: number }) {
                   <button
                     key={days}
                     onClick={() => select(days)}
+                    aria-current={selected ? 'true' : undefined}
                     className="flex w-full items-center gap-2.5 rounded px-2.5 py-2 text-left text-sm text-onsurface-variant transition-colors hover:bg-container-high hover:text-onsurface"
                   >
                     <span
