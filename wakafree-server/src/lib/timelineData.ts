@@ -1,6 +1,8 @@
 // Shared mapping from a waka_daily row to the timeline payload used by the
 // dashboard cards and the /api/timeline route.
 
+import { formatSeconds } from '@/lib/compute'
+
 export interface TimelineBlock {
   time: number
   duration: number
@@ -19,7 +21,7 @@ interface DurationsWrapper {
 }
 
 export interface TimelineRow {
-  data?: { grand_total?: { text?: string } } | null
+  data?: { grand_total?: { text?: string; total_seconds?: number } } | null
   durations?: DurationsWrapper | null
   durations_category?: DurationsWrapper | null
   durations_slices?: Record<string, DurationsWrapper | null> | null
@@ -124,7 +126,11 @@ export function mapTimelineRow(date: string, row: TimelineRow | null): TimelineP
 
   return {
     date,
-    totalText: row?.data?.grand_total?.text ?? null,
+    // Same format as the rest of the dashboard ("12 hr 35 min"), not WakaTime's text.
+    totalText:
+      row?.data?.grand_total?.total_seconds != null
+        ? formatSeconds(row.data.grand_total.total_seconds)
+        : (row?.data?.grand_total?.text ?? null),
     projectBlocks: toBlocks(row?.durations),
     slices,
   }
