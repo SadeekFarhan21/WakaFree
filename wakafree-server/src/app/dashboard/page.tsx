@@ -478,12 +478,10 @@ export default async function DashboardPage({
             <AIStat
               label="Prompts"
               value={data.aiPrompts.toLocaleString()}
-              sub="AI prompt events"
             />
             <AIStat
               label="Sessions"
               value={data.aiSessions.toLocaleString()}
-              sub="AI coding sessions"
             />
           </div>
         </div>
