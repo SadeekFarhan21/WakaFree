@@ -23,7 +23,7 @@ export default function RangePicker({ current }: { current: number }) {
   function select(days: number) {
     setOpen(false)
     startTransition(() => {
-      router.push(days === 7 ? '/dashboard' : `/dashboard?range=${days}`, { scroll: false })
+      router.push(`/dashboard?range=${days}`, { scroll: false })
     })
   }
 
