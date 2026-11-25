@@ -179,9 +179,16 @@ export async function syncRange(
     const shape = Object.keys(row).sort().join(',')
     byShape.set(shape, [...(byShape.get(shape) ?? []), row])
   }
+  // Rows run ~150–500 KB each (summary + six timeline slices), so a long range
+  // in one request blows past Supabase's body limit (it came back as a
+  // Cloudflare 520). Write in small chunks instead.
+  const UPSERT_CHUNK = 10
   for (const group of byShape.values()) {
-    const { error } = await supabase.from('waka_daily').upsert(group, { onConflict: 'date' })
-    if (error) return { ...empty, error: error.message, status: 500 }
+    for (let i = 0; i < group.length; i += UPSERT_CHUNK) {
+      const chunk = group.slice(i, i + UPSERT_CHUNK)
+      const { error } = await supabase.from('waka_daily').upsert(chunk, { onConflict: 'date' })
+      if (error) return { ...empty, error: error.message.slice(0, 300), status: 500 }
+    }
   }
 
   // 3. Account-level snapshots.
