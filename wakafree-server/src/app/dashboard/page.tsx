@@ -93,6 +93,11 @@ interface DurationsWrapper {
   data: Array<{ time: number; duration: number; project?: string | null; category?: string | null }>
 }
 
+async function landingRange(): Promise<number> {
+  const { data } = await supabase.rpc('landing_range', { today: currentLocalDate() })
+  return RANGE_OPTIONS.includes(Number(data)) ? Number(data) : 30
+}
+
 async function getData(rangeDays: number) {
   // The heavy JSONB timeline columns (durations, durations_slices) are only
   // needed for the most recent day — fetching them for all 365 rows made every
@@ -364,7 +369,9 @@ export default async function DashboardPage({
   searchParams: Promise<{ range?: string }>
 }) {
   const { range } = await searchParams
-  const rangeDays = RANGE_OPTIONS.includes(Number(range)) ? Number(range) : 7
+  const rangeDays = RANGE_OPTIONS.includes(Number(range))
+    ? Number(range)
+    : await landingRange()
   const data = await getData(rangeDays)
   const aiPct =
     data && data.totalAiLines > 0
