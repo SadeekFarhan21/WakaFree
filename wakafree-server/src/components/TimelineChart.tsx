@@ -145,7 +145,7 @@ export default function TimelineChart({ date, blocks, timeoutMinutes = 60 }: Pro
           <div className="font-mono text-[11px] tracking-[0.02em] text-outline">
             {fmtShort(row.seconds)}
           </div>
-          <div className="relative h-6 overflow-hidden rounded border border-line/60 bg-container-high/40">
+          <div className="relative h-8 overflow-hidden rounded border border-line/60 bg-container-high/40">
             {row.blocks.map((b, i) => {
               const left = ((b.time - startEpoch) / span) * 100
               const width = (b.duration / span) * 100

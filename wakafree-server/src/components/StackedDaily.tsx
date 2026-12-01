@@ -91,6 +91,10 @@ function StackedBars({
   seriesKeys: string[]
   kind: 'project' | 'category'
 }) {
+  // The 2px card-coloured stroke separates stacked segments, but past ~30 bars
+  // each bar is only a few px wide (≈2px at 365 days) and the stroke paints
+  // over the whole fill, leaving the chart looking empty.
+  const segmentGap = data.length <= 30 ? 2 : 0
   return (
     <ResponsiveContainer width="100%" height={220}>
       <BarChart data={data} margin={{ top: 4, right: 4, left: -16, bottom: 0 }}>
@@ -118,7 +122,7 @@ function StackedBars({
             stackId="day"
             fill={colorFor(key, i, kind)}
             stroke="#12161d"
-            strokeWidth={2}
+            strokeWidth={segmentGap}
             isAnimationActive={false}
           />
         ))}
